@@ -1,0 +1,2147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EUDR GeoJSON Validator: Free Local Plot File Check | KlaarKracht</title>
+  <meta name="description" content="Free browser-only EUDR GeoJSON validator: checks WGS84 coordinates, 6 decimal places, closed polygon rings, self-intersections, area in hectares and the 4 hectare rule. No upload." />
+  <link rel="canonical" href="https://klaarkracht.nl/check/eudr-geojson-validator/" />
+  <link rel="icon" href="data:," />
+  <meta name="theme-color" content="#02193B" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="EUDR GeoJSON Validator: Free Local Plot File Check | KlaarKracht" />
+  <meta property="og:description" content="Free browser-only EUDR GeoJSON validator: checks WGS84 coordinates, 6 decimal places, closed polygon rings, self-intersections, area in hectares and the 4 hectare rule. No upload." />
+  <meta property="og:url" content="https://klaarkracht.nl/check/eudr-geojson-validator/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "EUDR GeoJSON Validator",
+  "url": "https://klaarkracht.nl/check/eudr-geojson-validator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any modern browser",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "KlaarKracht (Cinder B.V.)"
+  }
+}
+  </script>
+  <style>
+/* kk-nav.css (live, inlined for offline use) */
+/* KlaarKracht Shared Categorized Navigation & Option 1 Brand Theme */
+:root {
+  --kk-navy: #02193B;
+  --kk-navy-2: #0B254B;
+  --kk-navy-soft: #13315C;
+  --kk-emerald: #01B985;
+  --kk-emerald-hover: #019E71;
+  --kk-emerald-ink: #01855F;
+  --kk-emerald-tint: rgba(1, 185, 133, 0.10);
+  --kk-emerald-border: rgba(1, 185, 133, 0.30);
+  --kk-surface-alt: #F7F9FC;
+  --kk-surface-alt-2: #F2F6FA;
+  --kk-hairline: rgba(2, 25, 59, 0.08);
+  --kk-shadow-card: 0 1px 2px rgba(2, 25, 59, 0.04), 0 8px 24px -12px rgba(2, 25, 59, 0.08);
+  --kk-shadow-card-hover: 0 2px 6px rgba(2, 25, 59, 0.05), 0 16px 32px -14px rgba(2, 25, 59, 0.14);
+}
+
+.kk-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(2, 25, 59, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(2, 25, 59, 0.03) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  color: #02193B !important;
+}
+.kk-header *, .kk-header *::before, .kk-header *::after {
+  box-sizing: border-box;
+}
+.kk-header-inner {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.kk-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none !important;
+  flex-shrink: 0;
+}
+.kk-brand img {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+.kk-nav {
+  display: flex !important;
+  align-items: center !important;
+  gap: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.kk-nav-link,
+.kk-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #2B405E !important;
+  text-decoration: none !important;
+  background: transparent;
+  border: 0;
+  padding: 8px 4px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+.kk-nav-link:hover,
+.kk-nav-link:focus-visible,
+.kk-dropdown-trigger:hover,
+.kk-dropdown-trigger:focus-visible,
+.kk-nav-link.is-active,
+.kk-dropdown.is-open .kk-dropdown-trigger {
+  color: #019E71 !important;
+  outline: none;
+}
+.kk-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+.kk-dropdown.is-open .kk-chevron {
+  transform: rotate(180deg);
+}
+.kk-dropdown {
+  position: static;
+}
+.kk-mega {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  width: min(860px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  background: #FFFFFF;
+  border: 1px solid rgba(2, 25, 59, 0.10);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(2, 25, 59, 0.16), 0 2px 8px rgba(2, 25, 59, 0.06);
+  padding: 18px 20px 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  z-index: 1100;
+}
+.kk-mega::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 12px;
+}
+.kk-dropdown.is-open .kk-mega {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.kk-mega-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(2, 25, 59, 0.08);
+}
+.kk-mega-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none !important;
+  color: #02193B !important;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: rgba(1, 185, 133, 0.10);
+  border: 1px solid rgba(1, 185, 133, 0.28);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.kk-mega-all:hover {
+  background: #01B985;
+  color: #02193B !important;
+  border-color: #01B985;
+}
+.kk-mega-hint {
+  font-size: 12.5px;
+  color: #5A6D88;
+  font-weight: 500;
+}
+.kk-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.kk-mega-col-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #01855F;
+  margin: 0 0 8px;
+  padding: 0 8px;
+}
+.kk-mega-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kk-mega-item {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-decoration: none !important;
+  transition: background 0.14s ease;
+}
+.kk-mega-item:hover,
+.kk-mega-item:focus-visible {
+  background: #F4F8FC;
+  outline: none;
+}
+.kk-mega-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #02193B;
+  line-height: 1.3;
+}
+.kk-mega-item:hover .kk-mega-item-head {
+  color: #01855F;
+}
+.kk-mega-price {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #01855F;
+  background: rgba(1, 185, 133, 0.10);
+  border: 1px solid rgba(1, 185, 133, 0.28);
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.kk-mega-item-sub {
+  display: block;
+  font-size: 12px;
+  color: #5A6D88;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.kk-mega-foot {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(2, 25, 59, 0.07);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #5A6D88;
+}
+.kk-mega-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.kk-mega-foot a {
+  color: #2B405E !important;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+.kk-mega-foot a:hover {
+  color: #019E71 !important;
+}
+.kk-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border-radius: 10px;
+  background: #02193B !important;
+  color: #FFFFFF !important;
+  border: 1px solid #02193B !important;
+  font-weight: 700;
+  font-size: 13.5px;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(2, 25, 59, 0.14);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.kk-nav-cta:hover {
+  background: #01B985 !important;
+  color: #02193B !important;
+  border-color: #01B985 !important;
+  transform: translateY(-1px);
+}
+.kk-mobile-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid rgba(2, 25, 59, 0.12);
+  background: #FFFFFF;
+  color: #02193B;
+  cursor: pointer;
+  padding: 0;
+}
+.kk-mobile-btn:hover {
+  border-color: #01B985;
+  color: #01855F;
+}
+.kk-mobile-drawer {
+  display: none;
+  border-top: 1px solid rgba(2, 25, 59, 0.08);
+  background: #FFFFFF;
+  padding: 14px 20px 20px;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+}
+.kk-mobile-drawer.is-open {
+  display: block;
+}
+.kk-mobile-group {
+  margin-bottom: 14px;
+}
+.kk-mobile-cat {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #01855F;
+  margin: 12px 0 6px;
+}
+.kk-mobile-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-decoration: none !important;
+  color: #02193B !important;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.kk-mobile-link:hover {
+  background: #F4F8FC;
+  color: #01855F !important;
+}
+.kk-mobile-divider {
+  height: 1px;
+  background: rgba(2, 25, 59, 0.08);
+  margin: 12px 0;
+}
+@media (max-width: 1180px) {
+  .kk-nav {
+    display: none !important;
+  }
+  .kk-mobile-btn {
+    display: inline-flex;
+  }
+  .kk-header-inner {
+    height: 64px;
+    padding: 0 18px;
+  }
+  .kk-brand img {
+    height: 34px;
+  }
+}
+
+/* ==========================================================================
+   KlaarKracht Option 1 Architectural Relief & Tactile Surface System
+   ========================================================================== */
+body {
+  background-color: #F7F9FC;
+  background-image:
+    radial-gradient(ellipse 80% 420px at 50% 0%, rgba(1, 185, 133, 0.045) 0%, rgba(1, 185, 133, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.05' fill='%2302193B' fill-opacity='0.055'/%3E%3C/svg%3E");
+  color: #02193B;
+}
+
+/* Subtle architectural relief on toolkit / subpage light heroes */
+body:not(.kk-home) .hero,
+body:not(.kk-home) section.hero {
+  position: relative;
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(1, 185, 133, 0.10) 0%, rgba(1, 185, 133, 0) 46%),
+    radial-gradient(circle at 10% 95%, rgba(2, 25, 59, 0.045) 0%, rgba(2, 25, 59, 0) 52%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%2302193B' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
+  border-bottom: 1px solid rgba(2, 25, 59, 0.08);
+}
+
+/* Deep Navy Architectural Relief Band (Hero, Dark Callouts, Footer) */
+.kk-relief-dark,
+footer {
+  position: relative;
+  background-color: #02193B !important;
+  background-image:
+    radial-gradient(circle at 86% 14%, rgba(1, 185, 133, 0.15) 0%, rgba(1, 185, 133, 0) 48%),
+    radial-gradient(circle at 12% 88%, rgba(30, 64, 124, 0.36) 0%, rgba(2, 25, 59, 0) 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M64 0H0V64' fill='none' stroke='%23FFFFFF' stroke-opacity='0.045' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.2' fill='%2301B985' fill-opacity='0.18'/%3E%3C/svg%3E") !important;
+  background-size: 100% 100%, 100% 100%, 160px 160px, 64px 64px !important;
+}
+
+.kk-hero-dark {
+  position: relative;
+  overflow: hidden;
+  background-color: #02193B;
+  background-image:
+    radial-gradient(circle at 86% 16%, rgba(1, 185, 133, 0.17) 0%, rgba(1, 185, 133, 0) 48%),
+    radial-gradient(circle at 10% 92%, rgba(30, 64, 124, 0.38) 0%, rgba(2, 25, 59, 0) 56%),
+    linear-gradient(128deg, transparent 0%, transparent 15.5%, rgba(1, 185, 133, 0.22) 15.56%, transparent 15.65%),
+    linear-gradient(128deg, transparent 0%, transparent 19.2%, rgba(255, 255, 255, 0.07) 19.26%, transparent 19.35%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M64 0H0V64' fill='none' stroke='%23FFFFFF' stroke-opacity='0.045' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='1.2' fill='%2301B985' fill-opacity='0.18'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 160px 160px, 64px 64px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+.kk-hero-dark::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -60px;
+  width: 440px;
+  height: 440px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='288 198 454 454' width='454' height='454'%3E%3Cpolygon fill='none' stroke='%23FFFFFF' stroke-opacity='0.045' stroke-width='3' points='375,343 440,278 440,415 578,276 668,276 375,578'/%3E%3Cpolygon fill='none' stroke='%23FFFFFF' stroke-opacity='0.045' stroke-width='3' points='500,478 543,436 678,580 595,580'/%3E%3Cpolygon fill='%2301B985' fill-opacity='0.06' points='447,580 507,516 568,580'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+.kk-hero-dark > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Alternating Light Relief Bands */
+.kk-band-dots {
+  background-color: #F7F9FC;
+  background-image:
+    radial-gradient(ellipse 75% 260px at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(247, 249, 252, 0) 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.05' fill='%2302193B' fill-opacity='0.055'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(2, 25, 59, 0.07);
+  border-bottom: 1px solid rgba(2, 25, 59, 0.07);
+}
+.kk-band-paper {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(circle at 92% 10%, rgba(1, 185, 133, 0.055) 0%, rgba(1, 185, 133, 0) 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%2302193B' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
+}
+.kk-band-slate {
+  background-color: #F2F6FA;
+  background-image:
+    radial-gradient(ellipse 70% 240px at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(242, 246, 250, 0) 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='1.5' cy='1.5' r='1.05' fill='%2302193B' fill-opacity='0.055'/%3E%3C/svg%3E");
+  border-top: 1px solid rgba(2, 25, 59, 0.07);
+  border-bottom: 1px solid rgba(2, 25, 59, 0.07);
+}
+
+/* Tactile Elevated Cards across Homepage & Toolkit Pages */
+.offer-card,
+.tool-card,
+.guide-card,
+.card,
+.price-card,
+.feature-card,
+.module-card,
+.info-card,
+.faq-item,
+.box,
+.deliverable-card {
+  border-color: rgba(2, 25, 59, 0.085) !important;
+  box-shadow: var(--kk-shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.offer-card:hover,
+.tool-card:hover,
+.guide-card:hover,
+.card:hover,
+.feature-card:hover,
+.module-card:hover,
+.deliverable-card:hover {
+  border-color: rgba(1, 185, 133, 0.45) !important;
+  box-shadow: var(--kk-shadow-card-hover), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transform: translateY(-2px);
+}
+.offer-card.featured {
+  border-color: rgba(1, 185, 133, 0.52) !important;
+  box-shadow: 0 2px 6px rgba(2, 25, 59, 0.05), 0 14px 34px -14px rgba(1, 185, 133, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Crisp footer borders & links on deep navy */
+footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #C7D6EA !important;
+}
+footer a {
+  transition: color 0.15s ease;
+}
+footer a:hover {
+  color: #01B985 !important;
+}
+
+section[id], .block[id] {
+  scroll-margin-top: 78px;
+}
+
+/* NL | EN language switcher */
+.kk-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(2, 25, 59, 0.14);
+  background: #F4F8FC;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.kk-lang-switch a {
+  color: #5A6D88 !important;
+  text-decoration: none !important;
+  padding: 2px 3px;
+  border-radius: 4px;
+  transition: color 0.14s ease;
+}
+.kk-lang-switch a:hover,
+.kk-lang-switch a:focus-visible {
+  color: #01855F !important;
+  outline: none;
+}
+.kk-lang-switch .kk-lang-active {
+  color: #02193B !important;
+  padding: 2px 3px;
+}
+.kk-lang-switch .kk-lang-sep {
+  color: #B4C2D4;
+  font-weight: 500;
+  user-select: none;
+}
+
+/* Mobile NL | EN pill next to hamburger */
+.kk-mobile-lang { display: none !important; }
+@media (max-width: 1180px) {
+  .kk-mobile-lang { display: inline-flex !important; margin-left: auto; margin-right: 8px; padding: 4px 9px; font-size: 12px; }
+  .kk-header-inner { flex-wrap: nowrap; }
+  .kk-brand { min-width: 0; flex-shrink: 1; }
+}
+/* kk-nav tighten: keep desktop nav inside viewport with NL | EN pill */
+@media (min-width: 1181px) and (max-width: 1360px) {
+  .kk-nav { gap: 2px; }
+  .kk-nav-link { padding-left: 8px !important; padding-right: 8px !important; font-size: 13.5px; }
+  .kk-nav .kk-lang-switch { padding: 4px 7px; margin: 0 4px; }
+}
+/* kk-hide-gidsen: drop lowest-priority link on mid-size desktops */
+@media (min-width: 1181px) and (max-width: 1360px) {
+  .kk-nav .kk-nav-link[href="https://klaarkracht.nl/tools/#gidsen"] { display: none; }
+}
+
+/* Bundel 4 (25-12-2026): rustig hoofdmenu met 5 hoofdcategorieen, NL-pagina's */
+.kk-menu-drop { position: relative; }
+.kk-menu-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 240px;
+  background: #FFFFFF;
+  border: 1px solid rgba(2, 25, 59, 0.10);
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(2, 25, 59, 0.14), 0 2px 8px rgba(2, 25, 59, 0.06);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  z-index: 1100;
+}
+.kk-menu-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.kk-menu-panel-right { left: auto; right: 0; }
+.kk-dropdown.is-open .kk-menu-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+.kk-menu-panel a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #02193B !important;
+  text-decoration: none !important;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kk-menu-panel a:hover, .kk-menu-panel a:focus-visible { background: #F4F8FC; color: #01855F !important; outline: none; }
+.kk-menu-panel a:first-child { color: #02193B !important; }
+@media (min-width: 1181px) {
+  .kk-header .kk-nav { gap: 14px !important; }
+}
+@media (min-width: 1181px) and (max-width: 1360px) {
+  .kk-header .kk-nav { gap: 6px !important; }
+  .kk-header .kk-nav .kk-nav-link, .kk-header .kk-nav .kk-dropdown-trigger { padding-left: 6px !important; padding-right: 6px !important; font-size: 13.5px; }
+}
+
+/* Mobiel menu: 5 rustige hoofdcategorieen, past op een telefoonscherm */
+.kk-menu-drawer { padding: 6px 18px 18px; }
+.kk-menu-drawer .kk-menu-m-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 4px;
+  border-bottom: 1px solid rgba(2, 25, 59, 0.08);
+  color: #02193B !important;
+  text-decoration: none !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+.kk-menu-drawer .kk-menu-m-arrow { color: #01855F; font-weight: 600; }
+.kk-menu-drawer .kk-menu-m-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 9px 4px 11px;
+  border-bottom: 1px solid rgba(2, 25, 59, 0.08);
+}
+.kk-menu-drawer .kk-menu-m-sub a {
+  color: #3D5270 !important;
+  text-decoration: none !important;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.kk-menu-drawer .kk-menu-m-cta {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 16px;
+  font-size: 15.5px;
+  border-radius: 12px;
+}
+@media (max-width: 1180px) {
+  .kk-menu-drawer { max-height: calc(100dvh - 64px); }
+}
+
+/* kk-check.css (live, inlined) */
+/* KlaarKracht Quick-Checks & Partners Option 1 Stylesheet */
+:root {
+  --ink: #02193B;
+  --ink-2: #0B254B;
+  --muted: #4A607D;
+  --muted-light: #5A6D88;
+  --bg: #F7F9FC;
+  --white: #FFFFFF;
+  --border: rgba(2, 25, 59, 0.10);
+  --emerald: #01B985;
+  --emerald-hover: #019E71;
+  --emerald-ink: #01855F;
+  --emerald-soft: #ECFDF7;
+  --emerald-border: #B9F3DF;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --amber-border: #FDE68A;
+  --red: #B91C1C;
+  --red-soft: #FEF2F2;
+  --red-border: #FECACA;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--emerald-ink); }
+.kk-wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Dark Architectural Relief Hero */
+.kk-page-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: #02193B;
+  background-image:
+    radial-gradient(circle at 86% 18%, rgba(1, 185, 133, 0.22) 0%, rgba(1, 185, 133, 0) 44%),
+    radial-gradient(circle at 12% 88%, rgba(19, 49, 92, 0.85) 0%, rgba(2, 25, 59, 0) 58%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%23FFFFFF' stroke-opacity='0.045' stroke-width='1'/%3E%3C/svg%3E");
+  color: #FFFFFF;
+  padding: 56px 0 52px;
+  border-bottom: 1px solid rgba(1, 185, 133, 0.28);
+}
+.kk-hero-inner {
+  max-width: 780px;
+}
+.kk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(1, 185, 133, 0.14);
+  border: 1px solid rgba(1, 185, 133, 0.36);
+  color: #9BF3D7;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 16px;
+}
+.kk-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #01B985;
+}
+.kk-page-hero h1 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+.kk-page-hero p.lead {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #C7D7EC;
+  max-width: 680px;
+}
+.kk-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13.5px;
+  color: #B6C8E0;
+}
+.kk-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kk-hero-meta span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #01B985;
+  flex-shrink: 0;
+}
+
+/* Main section */
+.kk-section {
+  padding: 44px 0 60px;
+}
+.kk-section-alt {
+  padding: 48px 0;
+  background: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Quick-check layout */
+.kk-check-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.95fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 880px) {
+  .kk-check-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kk-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 1px 2px rgba(2, 25, 59, 0.04), 0 10px 28px -14px rgba(2, 25, 59, 0.10);
+}
+.kk-progress-wrap {
+  margin-bottom: 22px;
+}
+.kk-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+.kk-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #E6EDF6;
+  overflow: hidden;
+}
+.kk-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #019E71 0%, #01B985 100%);
+  transition: width 0.25s ease;
+}
+
+.kk-q-item {
+  padding: 18px 0;
+  border-top: 1px solid rgba(2, 25, 59, 0.08);
+}
+.kk-q-item:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.kk-q-num {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--emerald-ink);
+  margin-bottom: 4px;
+}
+.kk-q-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.kk-q-help {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.kk-options {
+  display: grid;
+  gap: 8px;
+}
+.kk-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #DCE5F0;
+  background: #FAFBFD;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  font-size: 14px;
+  color: var(--ink);
+}
+.kk-opt:hover {
+  border-color: rgba(1, 185, 133, 0.55);
+  background: #FFFFFF;
+}
+.kk-opt input[type="radio"] {
+  margin-top: 3px;
+  accent-color: #019E71;
+  flex-shrink: 0;
+}
+.kk-opt.is-selected {
+  border-color: #01B985;
+  background: #ECFDF7;
+  box-shadow: 0 0 0 3px rgba(1, 185, 133, 0.12);
+}
+
+.kk-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(2, 25, 59, 0.08);
+}
+.kk-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 11px;
+  border: 0;
+  background: #01B985;
+  color: #02193B !important;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.kk-btn-primary:hover {
+  background: #019E71;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+.kk-btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 11px;
+  border: 1px solid #02193B;
+  background: #02193B;
+  color: #FFFFFF !important;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.kk-btn-navy:hover {
+  background: #0B254B;
+  border-color: #0B254B;
+}
+.kk-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 11px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: var(--ink) !important;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+.kk-btn-ghost:hover {
+  border-color: #02193B;
+}
+
+/* Sticky Result Panel */
+.kk-result-panel {
+  position: sticky;
+  top: 92px;
+}
+.kk-score-box {
+  background: #02193B;
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(1, 185, 133, 0.30);
+  box-shadow: 0 18px 36px -16px rgba(2, 25, 59, 0.28);
+}
+.kk-score-eyebrow {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #01B985;
+  margin-bottom: 8px;
+}
+.kk-score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.kk-score-num {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+.kk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.kk-badge-low { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.36); }
+.kk-badge-mid { background: rgba(245, 158, 11, 0.18); color: #FDE68A; border: 1px solid rgba(245, 158, 11, 0.36); }
+.kk-badge-high { background: rgba(1, 185, 133, 0.18); color: #9BF3D7; border: 1px solid rgba(1, 185, 133, 0.40); }
+.kk-score-summary {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #C7D7EC;
+  line-height: 1.55;
+}
+.kk-actions-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.kk-actions-list li {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  color: #EAF1FA;
+  line-height: 1.45;
+}
+.kk-actions-list li strong {
+  display: block;
+  color: #01B985;
+  font-size: 12.5px;
+  margin-bottom: 2px;
+}
+.kk-cta-box {
+  margin-top: 16px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 8px 24px -14px rgba(2, 25, 59, 0.10);
+}
+.kk-cta-box h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.kk-cta-box p {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.kk-mini-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.kk-mini-pills a {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #F1F5FA;
+  border: 1px solid rgba(2, 25, 59, 0.08);
+}
+.kk-mini-pills a:hover {
+  border-color: #01B985;
+  color: #01855F;
+}
+
+/* Info cards / FAQ / Partners Grid */
+.kk-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.kk-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 820px) {
+  .kk-grid-2, .kk-grid-3 { grid-template-columns: 1fr; }
+}
+.kk-info-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+  box-shadow: 0 1px 2px rgba(2, 25, 59, 0.04), 0 8px 22px -14px rgba(2, 25, 59, 0.08);
+}
+.kk-info-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.kk-info-card p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.kk-check-ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.kk-check-ul li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.kk-check-ul li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #019E71;
+  font-weight: 800;
+}
+
+/* Partner form */
+.kk-field {
+  margin-bottom: 14px;
+}
+.kk-field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.kk-field input,
+.kk-field select,
+.kk-field textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1.5px solid #D5DFEC;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.kk-field input:focus,
+.kk-field select:focus,
+.kk-field textarea:focus {
+  outline: none;
+  border-color: #01B985;
+  box-shadow: 0 0 0 3px rgba(1, 185, 133, 0.14);
+}
+.kk-alert-ok {
+  display: none;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ECFDF7;
+  border: 1px solid #B9F3DF;
+  color: #065F46;
+  font-size: 14px;
+  font-weight: 600;
+}
+.kk-alert-ok.is-visible { display: block; }
+
+/* Subpage Footer */
+.kk-sub-footer {
+  background: #02193B;
+  color: #C7D7EC;
+  padding: 40px 0 34px;
+  border-top: 1px solid rgba(1, 185, 133, 0.25);
+}
+.kk-sub-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.kk-sub-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 13.5px;
+}
+.kk-sub-footer-links a {
+  color: #D7E3F3;
+  text-decoration: none;
+  font-weight: 500;
+}
+.kk-sub-footer-links a:hover { color: #01B985; }
+.kk-sub-footer-sub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 18px;
+  font-size: 12.5px;
+  color: #8CA3C2;
+}
+.kk-sub-footer-sub a { color: #01B985; text-decoration: none; }
+
+  </style>
+  <style>
+
+    :root {
+      --ink: #02193B;
+      --ink-soft: #2B405E;
+      --muted: #5A6D88;
+      --bg: #F4F7FA;
+      --surface: #FFFFFF;
+      --border: #D8E1EC;
+      --emerald: #01855F;
+      --emerald-dark: #016C4D;
+      --emerald-soft: #EBF8F4;
+      --emerald-border: #B9F3DF;
+      --red: #B91C1C;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    a { color: var(--emerald); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+    .hero { background: linear-gradient(180deg, #FFFFFF 0%, #EBF8F4 100%); border-bottom: 1px solid var(--border); padding: 44px 0 36px; }
+    .breadcrumb { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+    .breadcrumb a { color: var(--muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--emerald); text-decoration: underline; }
+    .eyebrow { display: inline-block; background: var(--emerald-soft); border: 1px solid var(--emerald-border); color: var(--emerald-dark); font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.15; color: var(--ink); }
+    .lead { margin: 0; font-size: 16.5px; color: var(--ink-soft); max-width: 780px; }
+    .calc-section { padding: 36px 0 52px; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; box-shadow: 0 6px 20px rgba(2, 25, 59, 0.04); }
+    .panel h2 { margin: 0 0 18px; font-size: 20px; color: var(--ink); }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .field .hint { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .field select {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; font-family: inherit; color: var(--ink); background: #FFFFFF;
+    }
+    .field select:focus { outline: 2px solid var(--emerald); border-color: var(--emerald); }
+    .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggle-btn {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #FFFFFF;
+      color: var(--ink-soft); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .toggle-btn.is-active { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald-dark); }
+    .status-banner { border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; border: 1px solid var(--emerald-border); background: var(--emerald-soft); }
+    .status-banner.is-red { background: var(--red-soft); border-color: var(--red-border); }
+    .status-banner.is-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .status-pill { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; background: var(--emerald); color: #FFFFFF; }
+    .status-banner.is-red .status-pill { background: var(--red); }
+    .status-banner.is-amber .status-pill { background: var(--amber); }
+    .status-title { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: var(--ink); }
+    .status-desc { margin: 0; font-size: 14px; color: var(--ink-soft); }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .kpi-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+    .risk-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+    .risk-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .risk-box p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+    .cta-box { background: var(--ink); color: #FFFFFF; border-radius: 14px; padding: 20px; }
+    .cta-box h3 { margin: 0 0 8px; font-size: 17px; color: #FFFFFF; }
+    .cta-box p { margin: 0 0 14px; font-size: 14px; color: #CBD5E1; }
+    .cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-primary { display: inline-flex; align-items: center; justify-content: center; background: #01B985; color: #02193B; text-decoration: none; font-weight: 700; font-size: 14.5px; padding: 11px 18px; border-radius: 10px; }
+    .btn-primary:hover { background: #019E71; color: #FFFFFF; }
+    .btn-secondary { display: inline-flex; align-items: center; justify-content: center; background: transparent; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.35); text-decoration: none; font-weight: 600; font-size: 14px; padding: 11px 16px; border-radius: 10px; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+    .faq-section { background: #FFFFFF; border-top: 1px solid var(--border); padding: 48px 0; }
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+    .faq-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .faq-card h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+    .faq-card p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+    .privacy-note { margin-top: 16px; font-size: 13px; color: var(--muted); }
+    footer { padding: 32px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); background: #FFFFFF; }
+    @media (max-width: 860px) {
+      .calc-grid, .kpi-grid, .faq-grid { grid-template-columns: 1fr; }
+    }
+      .pill-row { display:flex; flex-wrap:wrap; gap:10px; font-size:13.5px; color:var(--ink-soft); }
+    .pill { background:#FFF; border:1px solid var(--border); border-radius:999px; padding:5px 12px; font-weight:600; }
+    .val-grid { display:grid; grid-template-columns:0.9fr 1.1fr; gap:24px; align-items:start; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; box-shadow:0 6px 20px rgba(2,25,59,0.04); min-width:0; }
+    .panel h2 { margin:0 0 16px; font-size:20px; color:var(--ink); }
+    .dropzone { border:2px dashed #9FB3CC; border-radius:14px; padding:22px 16px; text-align:center; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--ink-soft); }
+    .dropzone.is-drag { border-color:var(--emerald); background:var(--emerald-soft); }
+    .dropzone input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+    .file-label { cursor:pointer; }
+    .btn-primary { display:inline-flex; align-items:center; justify-content:center; background:var(--emerald); color:#FFF; border:0; text-decoration:none; font-weight:700; font-size:15px; padding:12px 18px; border-radius:10px; cursor:pointer; font-family:inherit; }
+    .btn-primary:hover { background:var(--emerald-dark); }
+    .btn-outline { display:inline-flex; align-items:center; justify-content:center; background:#FFF; color:var(--ink); border:1px solid var(--border); text-decoration:none; font-weight:600; font-size:14.5px; padding:10px 16px; border-radius:10px; cursor:pointer; font-family:inherit; }
+    .btn-outline:hover { border-color:var(--emerald); color:var(--emerald); }
+    .field label { display:block; font-weight:700; font-size:14px; margin-bottom:6px; color:var(--ink); }
+    textarea, select { width:100%; font-family:inherit; font-size:14px; border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--ink); background:#FFF; }
+    textarea { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; resize:vertical; }
+    .field { margin-bottom:16px; }
+    .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
+    .sample-row { display:flex; flex-wrap:wrap; gap:10px; margin:6px 0 12px; }
+    .source-label { font-size:13.5px; font-weight:600; color:var(--ink-soft); margin:10px 0 0; overflow-wrap:anywhere; }
+    .empty-state { color:var(--muted); font-size:14.5px; background:#F8FAFC; border:1px dashed var(--border); border-radius:12px; padding:18px; }
+    .verdict { font-weight:700; font-size:16px; border-radius:12px; padding:12px 16px; margin-bottom:14px; }
+    .verdict.is-pass { background:var(--emerald-soft); color:var(--emerald-dark); border:1px solid var(--emerald-border); }
+    .verdict.is-warning { background:var(--amber-soft); color:var(--amber); border:1px solid var(--amber-border); }
+    .verdict.is-error { background:var(--red-soft); color:var(--red); border:1px solid var(--red-border); }
+    .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+    .sum-card { border:1px solid var(--border); border-radius:12px; padding:10px 8px; text-align:center; background:#FFF; }
+    .sum-n { display:block; font-size:26px; font-weight:800; color:var(--ink); }
+    .sum-l { display:block; font-size:12.5px; color:var(--muted); font-weight:600; }
+    .sum-card.is-pass .sum-n { color:var(--emerald-dark); }
+    .sum-card.is-warning .sum-n { color:var(--amber); }
+    .sum-card.is-error .sum-n { color:var(--red); }
+    .map-wrap { border:1px solid var(--border); border-radius:12px; padding:8px; margin-top:8px; }
+    .map-wrap svg { width:100%; height:auto; display:block; border-radius:8px; }
+    .actions-row { margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; }
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%; }
+    table { border-collapse:collapse; width:100%; font-size:13.5px; }
+    th, td { border-bottom:1px solid var(--border); padding:9px 8px; text-align:left; vertical-align:top; }
+    th { background:#F1F5F9; color:var(--ink); font-size:12.5px; }
+    td:last-child { min-width:280px; }
+    .status { display:inline-block; font-weight:700; font-size:12.5px; padding:2px 9px; border-radius:999px; }
+    .status.is-pass { background:var(--emerald-soft); color:var(--emerald-dark); }
+    .status.is-warning { background:var(--amber-soft); color:var(--amber); }
+    .status.is-error { background:var(--red-soft); color:var(--red); }
+    .issue-list { margin:0; padding-left:16px; }
+    .issue-list li { margin-bottom:4px; }
+    .issue-list li.is-error strong { color:var(--red); }
+    .issue-list li.is-warning strong { color:var(--amber); }
+    #file-issues .issue-list li.is-error { color:var(--red); }
+    .ok-text { color:var(--emerald-dark); font-weight:600; }
+    section.alt, section { padding:44px 0; }
+    .alt { background:#FFFFFF; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    h2 { color:var(--ink); }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:20px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:20px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .card h3 { margin:0 0 8px; font-size:16.5px; color:var(--ink); }
+    .card p { margin:0; font-size:14.5px; color:var(--ink-soft); }
+    .disclaimer { background:var(--amber-soft); border:1px solid var(--amber-border); border-radius:12px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin-top:22px; }
+    footer { padding:30px 0; border-top:1px solid var(--border); font-size:13.5px; color:var(--muted); background:#FFFFFF; }
+    @media (max-width:900px) { .val-grid, .grid-3, .grid-2 { grid-template-columns:1fr; } }
+    @media (max-width:480px) { .cards { grid-template-columns:repeat(2,1fr); } .container { padding:0 16px; } .panel { padding:18px; } }
+
+  </style>
+</head>
+<body>
+<header class="kk-header">
+    <div class="kk-header-inner">
+      <a class="kk-brand" href="https://klaarkracht.nl/" aria-label="KlaarKracht home">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDggNjQiIGZpbGw9Im5vbmUiPgogIDx0aXRsZT5LbGFhcktyYWNodDwvdGl0bGU+CiAgPGcgdHJhbnNmb3JtPSJzY2FsZSgwLjE0MDk2OSkgdHJhbnNsYXRlKC0yODgsIC0xOTgpIj4KICAgIDxyZWN0IHg9IjI4OCIgeT0iMTk4IiB3aWR0aD0iNDU0IiBoZWlnaHQ9IjQ1NCIgcng9Ijc2IiBmaWxsPSIjMDIxOTNCIi8+CiAgICA8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjM3NSwzNDMgNDQwLDI3OCA0NDAsNDE1IDU3OCwyNzYgNjY4LDI3NiAzNzUsNTc4Ii8+CiAgICA8cG9seWdvbiBmaWxsPSIjRkZGRkZGIiBwb2ludHM9IjUwMCw0NzggNTQzLDQzNiA2NzgsNTgwIDU5NSw1ODAiLz4KICAgIDxwb2x5Z29uIGZpbGw9IiMwMUI5ODUiIHBvaW50cz0iNDQ3LDU4MCA1MDcsNTE2IDU2OCw1ODAiLz4KICA8L2c+CiAgPHRleHQgeD0iNzgiIHk9IjM0IiBmb250LWZhbWlseT0iSW50ZXIsIC1hcHBsZS1zeXN0ZW0sIEJsaW5rTWFjU3lzdGVtRm9udCwgJ1NlZ29lIFVJJywgUm9ib3RvLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTAuNiIgZmlsbD0iIzAyMTkzQiI+S2xhYXJLcmFjaHQ8L3RleHQ+CiAgPHRleHQgeD0iNzkiIHk9IjUxIiBmb250LWZhbWlseT0iSW50ZXIsIC1hcHBsZS1zeXN0ZW0sIEJsaW5rTWFjU3lzdGVtRm9udCwgJ1NlZ29lIFVJJywgUm9ib3RvLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjEiIGZpbGw9IiM0QjYxN0YiPkRJR0lUQUxFIE9QTE9TU0lOR0VOPC90ZXh0Pgo8L3N2Zz4=" alt="KlaarKracht" width="154" height="32" />
+      </a>
+      <nav class="kk-nav" aria-label="Hoofdnavigatie">
+        <div class="kk-dropdown kk-menu-drop">
+          <button type="button" class="kk-dropdown-trigger" aria-expanded="false" aria-controls="kk-menu-websites">
+            <span>Websites</span>
+            <svg class="kk-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="kk-menu-panel" id="kk-menu-websites">
+            <a href="https://klaarkracht.nl/website-laten-maken/">Website laten maken</a>
+            <a href="https://klaarkracht.nl/website-laten-maken/#aanbod">Prijzen &amp; pakketten</a>
+            <a href="https://klaarkracht.nl/website-laten-maken/#branches">Branches</a>
+          </div>
+        </div>
+        <a class="kk-nav-link" href="https://klaarkracht.nl/website-laten-maken/#losse-diensten">Losse diensten</a>
+        <a class="kk-nav-link" href="https://klaarkracht.nl/tools/">Digitale Tools</a>
+        <div class="kk-dropdown kk-menu-drop">
+          <button type="button" class="kk-dropdown-trigger" aria-expanded="false" aria-controls="kk-menu-gratis">
+            <span>Gratis Tools &amp; Gidsen</span>
+            <svg class="kk-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="kk-menu-panel" id="kk-menu-gratis">
+            <a href="https://klaarkracht.nl/tools/zzp-uurtarief-calculator/">Uurtariefcalculator</a>
+            <a href="https://klaarkracht.nl/tools/btw-nummer-checker/">Btw-nummer checker</a>
+            <a href="https://klaarkracht.nl/gids/">Gidsen</a>
+            <a href="https://klaarkracht.nl/check/">Gratis quick-checks</a>
+          </div>
+        </div>
+        <div class="kk-dropdown kk-menu-drop">
+          <button type="button" class="kk-dropdown-trigger" aria-expanded="false" aria-controls="kk-menu-over">
+            <span>Over &amp; Contact</span>
+            <svg class="kk-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="kk-menu-panel kk-menu-panel-right" id="kk-menu-over">
+            <a href="https://klaarkracht.nl/over/">Over KlaarKracht</a>
+            <a href="https://klaarkracht.nl/partners/">Voor adviseurs en partners</a>
+            <a href="https://klaarkracht.nl/wijziging/">Wijziging doorgeven</a>
+            <a href="mailto:info@klaarkracht.nl">Mail: info@klaarkracht.nl</a>
+          </div>
+        </div>
+        <div class="kk-lang-switch" aria-label="Taalkeuze"><span class="kk-lang-active" aria-current="page">NL</span><span class="kk-lang-sep" aria-hidden="true">|</span><a href="https://klaarkracht.nl/en/" hreflang="en" title="English B2B tools &amp; extensions">EN</a></div>
+        <a class="kk-nav-cta" href="https://klaarkracht.nl/intake/">Website aanvragen</a>
+      </nav>
+      <div class="kk-lang-switch kk-mobile-lang" aria-label="Taalkeuze"><span class="kk-lang-active" aria-current="page">NL</span><span class="kk-lang-sep" aria-hidden="true">|</span><a href="https://klaarkracht.nl/en/" hreflang="en">EN</a></div>
+      <button type="button" class="kk-mobile-btn" aria-label="Menu openen" aria-expanded="false" aria-controls="kk-mobile-drawer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="kk-mobile-drawer kk-menu-drawer" id="kk-mobile-drawer">
+      <a class="kk-menu-m-main" href="https://klaarkracht.nl/website-laten-maken/"><span>Websites</span><span class="kk-menu-m-arrow" aria-hidden="true">&rarr;</span></a>
+      <div class="kk-menu-m-sub"><a href="https://klaarkracht.nl/website-laten-maken/#aanbod">Prijzen &amp; pakketten</a><a href="https://klaarkracht.nl/website-laten-maken/#branches">Branches</a></div>
+      <a class="kk-menu-m-main" href="https://klaarkracht.nl/website-laten-maken/#losse-diensten"><span>Losse diensten</span><span class="kk-menu-m-arrow" aria-hidden="true">&rarr;</span></a>
+      <a class="kk-menu-m-main" href="https://klaarkracht.nl/tools/"><span>Digitale Tools</span><span class="kk-menu-m-arrow" aria-hidden="true">&rarr;</span></a>
+      <a class="kk-menu-m-main" href="https://klaarkracht.nl/gids/"><span>Gratis Tools &amp; Gidsen</span><span class="kk-menu-m-arrow" aria-hidden="true">&rarr;</span></a>
+      <div class="kk-menu-m-sub"><a href="https://klaarkracht.nl/tools/zzp-uurtarief-calculator/">Uurtariefcalculator</a><a href="https://klaarkracht.nl/tools/btw-nummer-checker/">Btw-nummer checker</a><a href="https://klaarkracht.nl/gids/">Gidsen</a></div>
+      <a class="kk-menu-m-main" href="https://klaarkracht.nl/over/"><span>Over &amp; Contact</span><span class="kk-menu-m-arrow" aria-hidden="true">&rarr;</span></a>
+      <div class="kk-menu-m-sub"><a href="https://klaarkracht.nl/over/">Over KlaarKracht</a><a href="https://klaarkracht.nl/partners/">Partners</a><a href="https://klaarkracht.nl/wijziging/">Wijziging doorgeven</a></div>
+      <a class="kk-nav-cta kk-menu-m-cta" href="https://klaarkracht.nl/intake/">Website aanvragen</a>
+    </div>
+  </header>
+
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="https://klaarkracht.nl/">Home</a> / <a href="https://klaarkracht.nl/check/">Free quick checks</a> / EUDR GeoJSON Validator</div>
+        <span class="eyebrow">Free local tool, runs offline</span>
+        <h1>EUDR GeoJSON Validator</h1>
+        <p class="lead">Check a GeoJSON file of production plots against the geolocation rules of the EU Deforestation Regulation (Regulation (EU) 2023/1115, Article 2(28) and Article 9(1)(d)) and the EUDR Information System, before you upload it to a due diligence statement. The file is read in your own browser only. Nothing is uploaded, stored or sent.</p>
+        <div class="pill-row" style="margin-top:16px;">
+          <span class="pill">0% upload</span>
+          <span class="pill">Works offline</span>
+          <span class="pill">WGS84 and 6 decimals</span>
+          <span class="pill">4 hectare rule</span>
+          <span class="pill">CSV report</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="calc-section">
+      <div class="container">
+        <div class="val-grid">
+          <div class="panel">
+            <h2>1. Load your GeoJSON</h2>
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-controls="file-input" aria-label="Drop a GeoJSON file here or press Enter to choose a file">
+              <strong>Drop a .geojson or .json file here</strong>
+              <span>or</span>
+              <label class="btn-outline file-label" for="file-input">Choose file</label>
+              <input id="file-input" type="file" accept=".geojson,.json,application/geo+json,application/json" />
+            </div>
+            <div class="field" style="margin-top:18px;">
+              <label for="paste">Or paste GeoJSON text</label>
+              <textarea id="paste" rows="7" spellcheck="false" placeholder='{"type":"FeatureCollection","features":[ ... ]}'></textarea>
+              <button type="button" class="btn-primary" id="btn-paste" style="margin-top:10px;">Validate pasted GeoJSON</button>
+            </div>
+            <div class="field">
+              <label for="commodity">Commodity in this file</label>
+              <select id="commodity">
+                <option value="other">Cocoa, coffee, oil palm, rubber, soya or wood</option>
+                <option value="cattle">Cattle (establishments)</option>
+              </select>
+              <p class="hint">For cattle, geolocation refers to the establishments where the cattle were kept, so a point above 4 ha is shown as a warning instead of an error.</p>
+            </div>
+            <div class="sample-row">
+              <span class="hint" style="width:100%;margin:0 0 4px;">No file at hand? Try a sample:</span>
+              <button type="button" class="btn-outline" id="btn-valid">Valid EUDR Sample</button>
+              <button type="button" class="btn-outline" id="btn-invalid">Sample with EUDR Errors</button>
+            </div>
+            <p class="hint">Sample files for download: <a href="samples/valid-eudr-sample.geojson" download>valid-eudr-sample.geojson</a> and <a href="samples/invalid-eudr-sample.geojson" download>invalid-eudr-sample.geojson</a>.</p>
+            <p id="source-label" class="source-label" aria-live="polite"></p>
+          </div>
+
+          <div class="panel" id="results-panel">
+            <h2>2. Result</h2>
+            <div id="empty-state" class="empty-state">Load a file or a sample to see the checks for JSON structure, geometry types, WGS84 bounds, 6 decimal places, closed rings, self-intersections, polygon area and the 4 hectare rule.</div>
+            <div id="results" hidden>
+              <div id="verdict" class="verdict"></div>
+              <div class="cards" id="cards"></div>
+              <div id="file-issues"></div>
+              <div class="map-wrap">
+                <svg id="preview" viewBox="0 0 600 320" role="img" aria-label="Schematic preview of the plots in the file"></svg>
+                <p class="hint" style="margin:6px 0 0;">Schematic preview, not to scale. Green: pass, amber: warning, red: error.</p>
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn-primary" id="btn-csv">Download CSV Validation Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="table-panel" hidden style="margin-top:24px;">
+          <h2>3. Per feature</h2>
+          <div class="table-wrap">
+            <table id="feature-table">
+              <thead><tr><th>#</th><th>Geometry</th><th>Status</th><th>Producer</th><th>Country</th><th>Production place</th><th>Area declared (ha)</th><th>Area calculated (ha)</th><th>Findings</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="container">
+        <h2>What the validator checks</h2>
+        <div class="grid-3">
+          <div class="card"><h3>Structure and geometry</h3><p>Valid JSON, a FeatureCollection or Feature, and geometry types Point, Polygon and MultiPolygon. LineString, MultiLineString and GeometryCollection are flagged as errors.</p></div>
+          <div class="card"><h3>WGS84 coordinates</h3><p>Longitude between -180 and 180 and latitude between -90 and 90, in [longitude, latitude] order. Likely swapped latitude and longitude, missing values and elevation (Z) values are reported.</p></div>
+          <div class="card"><h3>Six decimal places</h3><p>Article 2(28) describes geolocation with at least six decimal digits. Positions with fewer decimals get a warning, because JSON drops trailing zeros.</p></div>
+          <div class="card"><h3>Polygon rings</h3><p>Each ring must be closed (first position equals last), have at least 4 positions and must not cross itself. Polygons with holes are rejected by the EUDR Information System.</p></div>
+          <div class="card"><h3>Area and the 4 hectare rule</h3><p>Polygon area is calculated on the WGS84 ellipsoid in hectares. Plots larger than 4 ha for commodities other than cattle must be polygons, so a Point with Area above 4 ha is an error.</p></div>
+          <div class="card"><h3>Properties</h3><p>ProducerName, ProducerCountry (ISO 3166-1 alpha-2), ProductionPlace and Area. Area must be a number, and property names are case-sensitive in the EUDR Information System.</p></div>
+        </div>
+        <div class="disclaimer"><strong>Please note:</strong> this tool checks file structure and geometry. It does not check whether a plot was deforested after 31 December 2020, and a pass is not an approval by the EUDR Information System or a competent authority. Practical guidance, not legal advice.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Frequently asked questions</h2>
+        <div class="grid-2">
+          <div class="card"><h3>Is my GeoJSON uploaded anywhere?</h3><p>No. The validator runs entirely in your browser with JavaScript. You can disconnect from the internet after opening the page and it still works.</p></div>
+          <div class="card"><h3>When does a plot need a polygon?</h3><p>For plots of land of more than 4 hectares used for cocoa, coffee, oil palm, rubber, soya or wood, geolocation must be given as polygons (Article 2(28)). Smaller plots may be a single point. For cattle, geolocation refers to establishments.</p></div>
+          <div class="card"><h3>Why does a valid coordinate get a precision warning?</h3><p>JSON removes trailing zeros, so 6.500000 is stored as 6.5. The warning asks you to confirm that the source data really has six decimals.</p></div>
+          <div class="card"><h3>Which deadlines apply?</h3><p>The EUDR applies from 30 December 2026. For micro and small operators established by 31 December 2024 it applies from 30 June 2027, except for products covered by the annex of the former EU Timber Regulation.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      KlaarKracht | Operated by Cinder B.V. | Practical compliance and calculation toolkits for European SMEs.
+    </div>
+  <p class="legal-line" style="font-size:.85em;opacity:.8">Cinder B.V., Tilburg, KvK 97146129, VAT NL867928852B01</p>
+</footer>
+  <script>
+/* KlaarKracht Shared Navigation Interactions (bundel 4: meerdere dropdowns) */
+(function () {
+  var header = document.querySelector(".kk-header");
+  if (!header) return;
+
+  var dropdowns = Array.prototype.slice.call(header.querySelectorAll(".kk-dropdown"));
+  var mobileBtn = header.querySelector(".kk-mobile-btn");
+  var drawer = header.querySelector(".kk-mobile-drawer");
+  var hoverTimer = null;
+
+  if (mobileBtn && !header.querySelector(".kk-mobile-lang")) {
+    var isEn = /^\/en(\/|$)/.test(window.location.pathname);
+    var pill = document.createElement("div");
+    pill.className = "kk-lang-switch kk-mobile-lang";
+    pill.setAttribute("aria-label", isEn ? "Language switch" : "Taalkeuze");
+    pill.innerHTML = isEn
+      ? '<a href="https://klaarkracht.nl/" hreflang="nl">NL</a><span class="kk-lang-sep" aria-hidden="true">|</span><span class="kk-lang-active" aria-current="page">EN</span>'
+      : '<span class="kk-lang-active" aria-current="page">NL</span><span class="kk-lang-sep" aria-hidden="true">|</span><a href="https://klaarkracht.nl/en/" hreflang="en">EN</a>';
+    mobileBtn.parentNode.insertBefore(pill, mobileBtn);
+  }
+
+  var navEl = header.querySelector(".kk-nav");
+  if (navEl && !navEl.querySelector(".kk-lang-switch") && mobileBtn) {
+    var mp = header.querySelector(".kk-mobile-lang");
+    if (mp) {
+      var dp = mp.cloneNode(true);
+      dp.className = "kk-lang-switch kk-desk-lang";
+      var cta = navEl.querySelector(".kk-nav-cta");
+      navEl.insertBefore(dp, cta || null);
+    }
+  }
+
+  function setDropdown(dropdown, open) {
+    if (!dropdown) return;
+    dropdown.classList.toggle("is-open", open);
+    var trigger = dropdown.querySelector(".kk-dropdown-trigger");
+    if (trigger) trigger.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function closeAll(except) {
+    dropdowns.forEach(function (d) { if (d !== except) setDropdown(d, false); });
+  }
+
+  function setDrawer(open) {
+    if (!drawer || !mobileBtn) return;
+    drawer.classList.toggle("is-open", open);
+    mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    mobileBtn.setAttribute("aria-label", open ? "Menu sluiten" : "Menu openen");
+  }
+
+  dropdowns.forEach(function (dropdown) {
+    var trigger = dropdown.querySelector(".kk-dropdown-trigger");
+    if (!trigger) return;
+    trigger.addEventListener("click", function (e) {
+      e.preventDefault();
+      var next = !dropdown.classList.contains("is-open");
+      closeAll(dropdown);
+      setDropdown(dropdown, next);
+    });
+    dropdown.addEventListener("mouseenter", function () {
+      if (window.innerWidth <= 1180) return;
+      clearTimeout(hoverTimer);
+      closeAll(dropdown);
+      setDropdown(dropdown, true);
+    });
+    dropdown.addEventListener("mouseleave", function () {
+      if (window.innerWidth <= 1180) return;
+      hoverTimer = setTimeout(function () { setDropdown(dropdown, false); }, 150);
+    });
+    dropdown.addEventListener("focusout", function (e) {
+      if (!dropdown.contains(e.relatedTarget)) setDropdown(dropdown, false);
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    dropdowns.forEach(function (d) { if (!d.contains(e.target)) setDropdown(d, false); });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeAll(null);
+      setDrawer(false);
+    }
+  });
+
+  if (mobileBtn && drawer) {
+    mobileBtn.addEventListener("click", function () {
+      setDrawer(!drawer.classList.contains("is-open"));
+    });
+    drawer.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () { setDrawer(false); });
+    });
+  }
+})();
+
+  </script>
+  <script>
+
+/* EUDR GeoJSON Validator core. Runs fully in the browser, no network calls. */
+(function (root) {
+  "use strict";
+
+  var ISO2 = ("AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ " +
+    "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR " +
+    "GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP " +
+    "KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ " +
+    "NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW " +
+    "SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ " +
+    "UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW").split(" ");
+  var ISO2SET = {};
+  ISO2.forEach(function (c) { ISO2SET[c] = true; });
+
+  var ALLOWED = { Point: 1, Polygon: 1, MultiPolygon: 1 };
+  var KNOWN_PROPS = { ProducerName: 1, ProducerCountry: 1, ProductionPlace: 1, Area: 1 };
+  var MAX_BYTES = 25 * 1024 * 1024;
+
+  /* ---------- JSON parser that keeps the literal text of every number ---------- */
+  function parseWithLiterals(text) {
+    var i = 0, n = text.length;
+    function err(msg) { var e = new SyntaxError(msg + " at position " + i); e.pos = i; throw e; }
+    function ws() { while (i < n && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++; }
+    function str() {
+      var out = ""; i++;
+      while (i < n) {
+        var c = text[i];
+        if (c === '"') { i++; return out; }
+        if (c === "\\") {
+          var e = text[i + 1]; i += 2;
+          if (e === "u") { out += String.fromCharCode(parseInt(text.substr(i, 4), 16)); i += 4; }
+          else if (e === "n") out += "\n"; else if (e === "t") out += "\t"; else if (e === "r") out += "\r";
+          else if (e === "b") out += "\b"; else if (e === "f") out += "\f";
+          else out += e;
+          continue;
+        }
+        if (c.charCodeAt(0) < 0x20) err("Control character in string");
+        out += c; i++;
+      }
+      err("Unterminated string");
+    }
+    function num() {
+      var start = i;
+      var m = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/.exec(text.slice(i));
+      if (!m) err("Invalid number");
+      i += m[0].length;
+      return { num: true, value: Number(m[0]), lit: m[0], pos: start };
+    }
+    function val() {
+      ws();
+      if (i >= n) err("Unexpected end of input");
+      var c = text[i];
+      if (c === "{") {
+        i++; var o = {}; ws();
+        if (text[i] === "}") { i++; return o; }
+        while (true) {
+          ws(); if (text[i] !== '"') err("Expected property name");
+          var k = str(); ws();
+          if (text[i] !== ":") err("Expected ':'"); i++;
+          o[k] = val(); ws();
+          if (text[i] === ",") { i++; continue; }
+          if (text[i] === "}") { i++; return o; }
+          err("Expected ',' or '}'");
+        }
+      }
+      if (c === "[") {
+        i++; var a = []; ws();
+        if (text[i] === "]") { i++; return a; }
+        while (true) {
+          a.push(val()); ws();
+          if (text[i] === ",") { i++; continue; }
+          if (text[i] === "]") { i++; return a; }
+          err("Expected ',' or ']'");
+        }
+      }
+      if (c === '"') return str();
+      if (c === "-" || (c >= "0" && c <= "9")) return num();
+      if (text.substr(i, 4) === "true") { i += 4; return true; }
+      if (text.substr(i, 5) === "false") { i += 5; return false; }
+      if (text.substr(i, 4) === "null") { i += 4; return null; }
+      if (text.substr(i, 3) === "NaN" || text.substr(i, 8) === "Infinity" || text.substr(i, 9) === "-Infinity") err("NaN and Infinity are not valid JSON");
+      err("Unexpected character '" + c + "'");
+    }
+    var v = val(); ws();
+    if (i < n) err("Unexpected trailing content");
+    return v;
+  }
+
+  function isNum(x) { return x && typeof x === "object" && x.num === true; }
+  function decimalsOf(lit) {
+    var m = /\.([0-9]+)/.exec(lit);
+    var d = m ? m[1].length : 0;
+    var e = /[eE]([+-]?[0-9]+)/.exec(lit);
+    if (e) d = Math.max(0, d - parseInt(e[1], 10));
+    return d;
+  }
+
+  /* ---------- Geodesic area on the WGS84 ellipsoid (authalic sphere) ---------- */
+  var A_AXIS = 6378137.0, FLAT = 1 / 298.257223563;
+  var B_AXIS = A_AXIS * (1 - FLAT);
+  var E2 = FLAT * (2 - FLAT);
+  var E_ = Math.sqrt(E2);
+  function qFun(phi) { var s = Math.sin(phi); return (1 - E2) * (s / (1 - E2 * s * s) + Math.atanh(E_ * s) / E_); }
+  var QP = qFun(Math.PI / 2);
+  var R_AUTHALIC = Math.sqrt(A_AXIS * A_AXIS / 2 + (B_AXIS * B_AXIS / 2) * Math.atanh(E_) / E_);
+  function authalicLat(latDeg) {
+    var phi = latDeg * Math.PI / 180;
+    var r = qFun(phi) / QP;
+    return Math.asin(Math.max(-1, Math.min(1, r)));
+  }
+  function ringAreaM2(pts) {
+    var total = 0;
+    for (var k = 0; k < pts.length - 1; k++) {
+      var l1 = pts[k][0] * Math.PI / 180, l2 = pts[k + 1][0] * Math.PI / 180;
+      var dl = l2 - l1;
+      if (dl > Math.PI) dl -= 2 * Math.PI; else if (dl < -Math.PI) dl += 2 * Math.PI;
+      total += dl * (2 + Math.sin(authalicLat(pts[k][1])) + Math.sin(authalicLat(pts[k + 1][1])));
+    }
+    return Math.abs(total * R_AUTHALIC * R_AUTHALIC / 2);
+  }
+
+  /* ---------- Segment intersection ---------- */
+  function orient(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+  function onSeg(p, q, r) {
+    return Math.min(p[0], r[0]) <= q[0] && q[0] <= Math.max(p[0], r[0]) && Math.min(p[1], r[1]) <= q[1] && q[1] <= Math.max(p[1], r[1]);
+  }
+  function segIntersect(p1, p2, p3, p4) {
+    var d1 = orient(p3, p4, p1), d2 = orient(p3, p4, p2), d3 = orient(p1, p2, p3), d4 = orient(p1, p2, p4);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+    if (d1 === 0 && onSeg(p3, p1, p4)) return true;
+    if (d2 === 0 && onSeg(p3, p2, p4)) return true;
+    if (d3 === 0 && onSeg(p1, p3, p2)) return true;
+    if (d4 === 0 && onSeg(p1, p4, p2)) return true;
+    return false;
+  }
+  function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+
+  function selfIntersections(ring) {
+    var hits = [];
+    var m = ring.length - 1; /* number of edges */
+    if (m < 3) return hits;
+    for (var a = 0; a < m; a++) {
+      for (var b = a + 1; b < m; b++) {
+        if (b === a + 1) continue;
+        if (a === 0 && b === m - 1) continue; /* adjacent through closure */
+        var p1 = ring[a], p2 = ring[a + 1], p3 = ring[b], p4 = ring[b + 1];
+        if (segIntersect(p1, p2, p3, p4)) hits.push([a + 1, b + 1]);
+      }
+    }
+    return hits;
+  }
+
+  /* ---------- Validation ---------- */
+  function validate(text, opts) {
+    opts = opts || {};
+    var commodity = opts.commodity || "other";
+    var res = { ok: false, fileIssues: [], features: [], counts: { features: 0, pass: 0, warning: 0, error: 0, errors: 0, warnings: 0 }, commodity: commodity };
+    function fileIssue(level, msg) { res.fileIssues.push({ level: level, msg: msg }); }
+
+    if (typeof text !== "string" || !text.trim()) { fileIssue("error", "No GeoJSON content found. Choose a file, paste GeoJSON, or load a sample."); return finish(res); }
+    var bytes = (typeof TextEncoder !== "undefined") ? new TextEncoder().encode(text).length : text.length;
+    res.bytes = bytes;
+    if (bytes > MAX_BYTES) fileIssue("warning", "The file is larger than 25 MB. The EUDR Information System limits geolocation data per due diligence statement to 25 MB.");
+
+    var data;
+    try { data = parseWithLiterals(text.replace(/^\uFEFF/, "")); }
+    catch (e) { fileIssue("error", "Not valid JSON: " + e.message + ". Check for missing brackets, commas or quotes."); return finish(res); }
+
+    if (!data || typeof data !== "object" || Array.isArray(data) || isNum(data)) { fileIssue("error", "The top level must be a GeoJSON object (FeatureCollection or Feature)."); return finish(res); }
+    var features = [];
+    if (data.type === "FeatureCollection") {
+      if (!Array.isArray(data.features)) { fileIssue("error", "FeatureCollection has no 'features' array."); return finish(res); }
+      features = data.features;
+      if (!features.length) fileIssue("error", "The FeatureCollection contains no features.");
+    } else if (data.type === "Feature") {
+      features = [data];
+    } else if (data.type === "GeometryCollection" || ALLOWED[data.type] || data.type === "LineString" || data.type === "MultiPoint" || data.type === "MultiLineString") {
+      fileIssue("error", "The file is a bare geometry ('" + data.type + "'). Wrap each geometry in a Feature inside a FeatureCollection.");
+      return finish(res);
+    } else {
+      fileIssue("error", "Unknown top-level type '" + String(data.type) + "'. Expected 'FeatureCollection' or 'Feature'.");
+      return finish(res);
+    }
+    if (data.crs) fileIssue("warning", "The file declares a 'crs' member. GeoJSON (RFC 7946) and the EUDR Information System use WGS84 (EPSG:4326) only; make sure the coordinates are WGS84 longitude/latitude.");
+
+    features.forEach(function (f, idx) { res.features.push(checkFeature(f, idx, commodity)); });
+    return finish(res);
+  }
+
+  function finish(res) {
+    var c = res.counts;
+    res.features.forEach(function (f) {
+      c.features++;
+      if (f.status === "Error") c.error++; else if (f.status === "Warning") c.warning++; else c.pass++;
+      f.issues.forEach(function (x) { if (x.level === "error") c.errors++; else if (x.level === "warning") c.warnings++; });
+    });
+    res.fileIssues.forEach(function (x) { if (x.level === "error") c.errors++; else if (x.level === "warning") c.warnings++; });
+    res.ok = c.errors === 0 && c.features > 0;
+    return res;
+  }
+
+  function checkFeature(f, idx, commodity) {
+    var out = { index: idx + 1, geometry: "", producer: "", country: "", place: "", areaDeclared: null, areaCalc: null, issues: [], status: "Pass", coords: [] };
+    function add(level, code, msg) { out.issues.push({ level: level, code: code, msg: msg }); }
+
+    if (!f || typeof f !== "object" || Array.isArray(f) || f.type !== "Feature") {
+      add("error", "structure", "Item " + (idx + 1) + " is not a GeoJSON Feature.");
+      out.status = "Error"; return out;
+    }
+    var p = f.properties;
+    if (p === null || p === undefined) { add("warning", "props", "Feature has no 'properties' object."); p = {}; }
+    else if (typeof p !== "object" || Array.isArray(p)) { add("error", "props", "'properties' must be an object or null."); p = {}; }
+
+    /* properties */
+    if (p.ProducerName !== undefined && p.ProducerName !== null && p.ProducerName !== "") out.producer = String(p.ProducerName);
+    else add("warning", "ProducerName", "Optional property 'ProducerName' is missing. Recommended for files with several producers (Type II import).");
+    if (p.ProductionPlace !== undefined && p.ProductionPlace !== null && p.ProductionPlace !== "") out.place = String(p.ProductionPlace);
+    else add("warning", "ProductionPlace", "Optional property 'ProductionPlace' is missing. The EUDR Information System recommends it to name the production place.");
+    if (p.ProducerCountry === undefined || p.ProducerCountry === null || p.ProducerCountry === "") {
+      add("warning", "ProducerCountry", "Property 'ProducerCountry' is missing. It is required for commodity-level (Type II) imports and must be an ISO 3166-1 alpha-2 code such as BR.");
+    } else if (typeof p.ProducerCountry !== "string" || !ISO2SET[p.ProducerCountry]) {
+      add("error", "ProducerCountry", "'ProducerCountry' value '" + String(p.ProducerCountry) + "' is not a valid upper-case ISO 3166-1 alpha-2 code (for example BR, GH, CI).");
+      out.country = String(p.ProducerCountry);
+    } else out.country = p.ProducerCountry;
+    Object.keys(p).forEach(function (k) {
+      if (!KNOWN_PROPS[k]) {
+        var lk = k.toLowerCase();
+        var match = Object.keys(KNOWN_PROPS).filter(function (x) { return x.toLowerCase() === lk; })[0];
+        if (match) add("warning", "propcase", "Property '" + k + "' should be written '" + match + "' (property names are case-sensitive; otherwise the system ignores it).");
+      }
+    });
+    var areaProp = p.Area, areaNum = null;
+    if (areaProp !== undefined && areaProp !== null) {
+      if (!isNum(areaProp)) { add("error", "Area", "'Area' must be a number in hectares, not text (for example \"Area\": 3, not \"Area\": \"3\"). A text value is read as 0 by the EUDR Information System."); out.areaDeclared = String(areaProp); }
+      else { areaNum = areaProp.value; out.areaDeclared = areaNum; if (areaNum < 0.0001) add("error", "Area", "'Area' is " + areaNum + " ha. When provided, the area must be at least 0.0001 ha."); }
+    }
+
+    /* geometry */
+    var g = f.geometry;
+    if (!g || typeof g !== "object") { add("error", "geometry", "Feature has no geometry."); out.status = "Error"; return out; }
+    out.geometry = String(g.type);
+    if (g.type === "GeometryCollection") { add("error", "geomtype", "GeometryCollection is not supported. Use one Feature per plot."); out.status = "Error"; return out; }
+    if (!ALLOWED[g.type]) {
+      var extra = (g.type === "MultiPoint") ? " MultiPoint is listed for some imports in the EUDR GeoJSON description, but split it into separate Point features to be safe." : "";
+      add("error", "geomtype", "Geometry type '" + String(g.type) + "' is not accepted for production places. Use Point, Polygon or MultiPolygon." + extra);
+      out.status = "Error"; return out;
+    }
+    if (!Array.isArray(g.coordinates)) { add("error", "coords", "Geometry has no 'coordinates' array."); out.status = "Error"; return out; }
+
+    var positions = []; /* all positions as {lon, lat, litLon, litLat, z} */
+    var bad = false;
+    function readPos(pos, label) {
+      if (!Array.isArray(pos) || pos.length < 2) { add("error", "coords", label + ": a position must be an array of at least [longitude, latitude]."); bad = true; return null; }
+      if (!isNum(pos[0]) || !isNum(pos[1])) { add("error", "coords", label + ": longitude and latitude must be numbers (missing, null or text values are not allowed)."); bad = true; return null; }
+      var r = { lon: pos[0].value, lat: pos[1].value, litLon: pos[0].lit, litLat: pos[1].lit, z: pos.length > 2 };
+      if (!isFinite(r.lon) || !isFinite(r.lat)) { add("error", "coords", label + ": coordinate is not a finite number."); bad = true; return null; }
+      positions.push(r);
+      return r;
+    }
+
+    var polygons = []; /* list of polygons, each a list of rings, each ring a list of [lon,lat] */
+    if (g.type === "Point") {
+      var c = g.coordinates;
+      if (Array.isArray(c) && c.length === 1 && Array.isArray(c[0])) { add("error", "coords", "Point coordinates are nested one level too deep. Use [longitude, latitude], not [[longitude, latitude]]."); c = c[0]; }
+      var rp = readPos(c, "Point");
+      if (rp) out.coords = [[rp.lon, rp.lat]];
+    } else {
+      var polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+      if (g.type === "MultiPolygon" && !Array.isArray(polys)) { add("error", "coords", "MultiPolygon coordinates must be an array of polygons."); bad = true; polys = []; }
+      polys.forEach(function (poly, pi) {
+        if (!Array.isArray(poly) || !poly.length) { add("error", "coords", "Polygon " + (pi + 1) + " has no rings."); bad = true; return; }
+        if (poly.length > 1) add("error", "hole", "Polygon " + (pi + 1) + " contains " + (poly.length - 1) + " inner ring(s) (holes). The EUDR Information System does not accept polygons with holes; split the shape into separate polygons without holes.");
+        var rings = [];
+        poly.forEach(function (ring, ri) {
+          var label = (g.type === "MultiPolygon" ? "Polygon " + (pi + 1) + ", " : "") + (ri === 0 ? "outer ring" : "inner ring " + ri);
+          if (!Array.isArray(ring)) { add("error", "coords", label + " is not an array of positions."); bad = true; return; }
+          var pts = [];
+          ring.forEach(function (pos, qi) { var r = readPos(pos, label + ", position " + (qi + 1)); if (r) pts.push([r.lon, r.lat]); });
+          rings.push({ pts: pts, label: label, rawLen: ring.length });
+        });
+        polygons.push(rings);
+      });
+    }
+
+    /* coordinate checks */
+    var lowPrec = 0, zCount = 0, rangeErr = 0;
+    positions.forEach(function (r) {
+      var lonBad = r.lon < -180 || r.lon > 180, latBad = r.lat < -90 || r.lat > 90;
+      if (lonBad || latBad) {
+        rangeErr++;
+        var swapped = latBad && Math.abs(r.lon) <= 90 && Math.abs(r.lat) <= 180;
+        add("error", "range", "Coordinate [" + r.litLon + ", " + r.litLat + "] is outside WGS84 bounds (longitude -180 to 180, latitude -90 to 90)." + (swapped ? " Latitude and longitude look swapped: GeoJSON order is [longitude, latitude]." : ""));
+      } else if (Math.abs(r.lat) > 84 && Math.abs(r.lon) <= 84) {
+        add("warning", "swap", "Coordinate [" + r.litLon + ", " + r.litLat + "] lies near the poles. Check that longitude comes first.");
+      }
+      if (decimalsOf(r.litLon) < 6 || decimalsOf(r.litLat) < 6) lowPrec++;
+      if (r.z) zCount++;
+    });
+    if (lowPrec) add("warning", "precision", lowPrec + " of " + positions.length + " position(s) have fewer than 6 decimal places. Article 2(28) requires at least six decimal digits; trailing zeros are dropped in JSON, so 6.5 may mean 6.500000, but confirm the source precision.");
+    if (zCount) add("warning", "z", zCount + " position(s) include a third (elevation) value. Use 2D positions [longitude, latitude] for the EUDR Information System.");
+    var over6 = positions.filter(function (r) { return decimalsOf(r.litLon) > 6 || decimalsOf(r.litLat) > 6; }).length;
+    if (over6) add("warning", "precision6", over6 + " position(s) have more than 6 decimal places. The system truncates to 6 decimals, which can merge nearby points.");
+
+    /* ring checks and area */
+    var areaHa = 0, areaKnown = true;
+    polygons.forEach(function (rings) {
+      rings.forEach(function (rg, ri) {
+        var pts = rg.pts;
+        if (rg.rawLen < 4) { add("error", "ring", rg.label + " has " + rg.rawLen + " position(s); a polygon ring needs at least 4 positions (3 corners plus the repeated closing position)."); areaKnown = false; return; }
+        if (pts.length !== rg.rawLen) { areaKnown = false; return; }
+        var closed = same(pts[0], pts[pts.length - 1]);
+        if (!closed) { add("error", "closed", rg.label + " is not closed: the first position [" + pts[0] + "] differs from the last [" + pts[pts.length - 1] + "]."); }
+        var distinct = {};
+        pts.forEach(function (q) { distinct[q[0] + "," + q[1]] = 1; });
+        if (Object.keys(distinct).length < 3) { add("error", "ring", rg.label + " has fewer than 3 distinct positions and does not enclose an area."); areaKnown = false; }
+        for (var k = 0; k < pts.length - 1; k++) {
+          if (same(pts[k], pts[k + 1])) { add("warning", "dup", rg.label + ": positions " + (k + 1) + " and " + (k + 2) + " are identical (duplicate consecutive point)."); break; }
+        }
+        var ring = closed ? pts : pts.concat([pts[0]]);
+        var hits = selfIntersections(ring);
+        if (hits.length) add("error", "selfintersect", rg.label + " intersects itself (" + hits.length + " crossing or overlapping pair(s) of sides, first at sides " + hits[0][0] + " and " + hits[0][1] + "). Figure-eight shapes are rejected by the EUDR Information System.");
+        if (ri === 0 && !hits.length && closed) {
+          var a = ringAreaM2(ring) / 10000;
+          if (a <= 0.0000001) { add("error", "area", rg.label + " encloses no area (all positions lie on a straight line)."); }
+          areaHa += a;
+        } else if (ri === 0) areaKnown = false;
+      });
+    });
+
+    if (g.type !== "Point" && areaKnown && !bad && !rangeErr) {
+      out.areaCalc = Math.round(areaHa * 10000) / 10000;
+      if (areaHa > 100000) add("warning", "huge", "Calculated area is " + Math.round(areaHa).toLocaleString("en-US") + " ha. Check for swapped coordinates, wrong units or a misplaced decimal point.");
+      if (areaNum !== null && areaHa > 0 && Math.abs(areaNum - areaHa) / areaHa > 0.25 && Math.abs(areaNum - areaHa) > 0.5) add("warning", "areamismatch", "Declared 'Area' (" + areaNum + " ha) differs from the calculated polygon area (" + out.areaCalc + " ha) by more than 25%.");
+    }
+
+    /* 4 hectare rule */
+    if (g.type === "Point" && !bad) {
+      if (areaNum !== null && areaNum > 4) {
+        if (commodity === "cattle") add("warning", "4ha", "Point with Area " + areaNum + " ha. For cattle, geolocation refers to establishments, so a point can be acceptable; confirm the commodity is cattle.");
+        else add("error", "4ha", "Point with Area " + areaNum + " ha. Plots larger than 4 hectares used for commodities other than cattle must be described with polygons (Article 2(28)). The EUDR Information System rejects a point above 4 ha for non-cattle commodities.");
+      } else if (areaNum === null && (areaProp === undefined || areaProp === null)) {
+        add("warning", "4ha", "Point without 'Area'. The EUDR Information System sets a missing point area to 4 ha by default. Confirm the plot is 4 ha or smaller, or provide a polygon (Article 2(28)).");
+      } else if (areaNum !== null && areaNum <= 4) {
+        /* ok */
+      }
+    }
+    if (g.type !== "Point" && out.areaCalc !== null && out.areaCalc > 4) out.note4ha = "Polygon larger than 4 ha: correct format for plots above 4 ha.";
+
+    out.issues.forEach(function (x) { if (x.level === "error") out.status = "Error"; else if (x.level === "warning" && out.status !== "Error") out.status = "Warning"; });
+    if (g.type !== "Point") {
+      polygons.forEach(function (rings) { if (rings[0]) out.coords = out.coords.concat(rings[0].pts); });
+    }
+    out._polys = polygons.map(function (rings) { return rings.map(function (r) { return r.pts; }); });
+    return out;
+  }
+
+  function toCSV(res) {
+    function q(v) { v = v === null || v === undefined ? "" : String(v); return '"' + v.replace(/"/g, '""') + '"'; }
+    var rows = [["Feature", "Geometry", "Status", "ProducerName", "ProducerCountry", "ProductionPlace", "Area_declared_ha", "Area_calculated_ha", "Errors", "Warnings", "Messages"]];
+    res.fileIssues.forEach(function (x) { rows.push(["File", "", x.level === "error" ? "Error" : "Warning", "", "", "", "", "", x.level === "error" ? 1 : 0, x.level === "warning" ? 1 : 0, x.msg]); });
+    res.features.forEach(function (f) {
+      var e = f.issues.filter(function (x) { return x.level === "error"; }).length;
+      var w = f.issues.filter(function (x) { return x.level === "warning"; }).length;
+      rows.push([f.index, f.geometry, f.status, f.producer, f.country, f.place, f.areaDeclared, f.areaCalc, e, w, f.issues.map(function (x) { return x.level.toUpperCase() + ": " + x.msg; }).join(" | ")]);
+    });
+    return "\uFEFF" + rows.map(function (r) { return r.map(q).join(","); }).join("\r\n") + "\r\n";
+  }
+
+  root.EUDRValidator = { validate: validate, toCSV: toCSV, ringAreaM2: ringAreaM2, parseWithLiterals: parseWithLiterals };
+})(typeof window !== "undefined" ? window : globalThis);
+
+  </script>
+  <script>
+window.EUDR_SAMPLES = {"valid": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Fazenda Taboao (example)\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Coffee plot A1\", \"Area\": 5.98}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-49.004616, -22.734322], [-49.001694, -22.734322], [-49.001694, -22.732522], [-49.004616, -22.732522], [-49.004616, -22.734322]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Akua Mensah Farm (example)\", \"ProducerCountry\": \"GH\", \"ProductionPlace\": \"Cocoa plot C3\", \"Area\": 1.2}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-1.624500, 6.689200]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Ladang Getah (example)\", \"ProducerCountry\": \"MY\", \"ProductionPlace\": \"Rubber plots R1 and R2\", \"Area\": 2.98}, \"geometry\": {\"type\": \"MultiPolygon\", \"coordinates\": [[[[101.686900, 3.139000], [101.688249, 3.139000], [101.688249, 3.139900], [101.686900, 3.139900], [101.686900, 3.139000]]], [[[101.690900, 3.142000], [101.692249, 3.142000], [101.692249, 3.142900], [101.690900, 3.142900], [101.690900, 3.142000]]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Cooperative Cacao Sud (example)\", \"ProducerCountry\": \"CI\", \"ProductionPlace\": \"Cocoa plot S7\", \"Area\": 1.07}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-1.623100, 6.688500], [-1.622015, 6.688500], [-1.622015, 6.689310], [-1.623100, 6.689310], [-1.623100, 6.688500]]]}}]}\n", "invalid": "{\"type\": \"FeatureCollection\", \"features\": [{\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 1\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Access road\", \"Area\": 1.0}, \"geometry\": {\"type\": \"LineString\", \"coordinates\": [[-49.010, -22.740], [-49.008, -22.739]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 2\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Open ring plot\", \"Area\": 3.0}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-49.020, -22.740], [-49.018052, -22.740000], [-49.018052, -22.738650], [-49.020000, -22.738650]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 3\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Crossed boundary plot\", \"Area\": 2.0}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-49.030, -22.750], [-49.028, -22.748], [-49.030, -22.748], [-49.028, -22.750], [-49.030, -22.750]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 4\", \"ProducerCountry\": \"Brazil\", \"ProductionPlace\": \"Large soy plot as point\", \"Area\": 7.4}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-49.060, -22.780]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 5\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Low precision plot\"}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-49.040, -22.760], [-49.038, -22.760], [-49.038, -22.758], [-49.040, -22.758], [-49.040, -22.760]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 6\", \"ProducerCountry\": \"BR\", \"ProductionPlace\": \"Swapped lat lon point\", \"Area\": 2.1}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [-22.734322, -149.004616]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 7\", \"ProductionPlace\": \"Plot with a hole\", \"Area\": \"5\"}, \"geometry\": {\"type\": \"Polygon\", \"coordinates\": [[[-49.050, -22.770], [-49.046103, -22.770000], [-49.046103, -22.767301], [-49.050000, -22.767301], [-49.050, -22.770]], [[-49.049, -22.769], [-49.048221, -22.769000], [-49.048221, -22.768460], [-49.049000, -22.768460], [-49.049, -22.769]]]}}, {\"type\": \"Feature\", \"properties\": {\"ProducerName\": \"Example 8\", \"ProducerCountry\": \"ID\", \"ProductionPlace\": \"Palm plot with elevation\", \"Area\": 1.5}, \"geometry\": {\"type\": \"Point\", \"coordinates\": [101.686900, 3.139000, 412.500000]}}]}\n"};
+  </script>
+  <script>
+
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var lastResult = null, lastName = "pasted-geojson", lastText = "";
+  var SAMPLES = window.EUDR_SAMPLES || {};
+
+  function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fmt(v) { return v === null || v === undefined || v === "" ? "" : (typeof v === "number" ? (Math.round(v * 10000) / 10000).toString() : String(v)); }
+
+  function run(text, name) {
+    var commodity = $("commodity").value;
+    var res = window.EUDRValidator.validate(text, { commodity: commodity });
+    lastResult = res; lastName = name || "geojson"; lastText = text;
+    $("source-label").textContent = "Checked: " + lastName;
+    render(res);
+  }
+
+  function render(res) {
+    $("empty-state").hidden = true;
+    $("results").hidden = false;
+    var c = res.counts;
+    var v = $("verdict");
+    var fileErr = res.fileIssues.some(function (x) { return x.level === "error"; });
+    if (fileErr || c.features === 0) { v.className = "verdict is-error"; v.textContent = "File cannot be validated. See the messages below."; }
+    else if (c.error > 0) { v.className = "verdict is-error"; v.textContent = "Not ready: " + c.error + " of " + c.features + " features have errors."; }
+    else if (c.warning > 0) { v.className = "verdict is-warning"; v.textContent = "No errors, but " + c.warning + " of " + c.features + " features have warnings to check."; }
+    else { v.className = "verdict is-pass"; v.textContent = "All " + c.features + " features pass the EUDR GeoJSON checks."; }
+
+    $("cards").innerHTML =
+      card("Features", c.features, "") +
+      card("Pass", c.pass, "is-pass") +
+      card("Warning", c.warning, "is-warning") +
+      card("Error", c.error, "is-error");
+
+    var fi = $("file-issues");
+    fi.innerHTML = res.fileIssues.length ? '<ul class="issue-list">' + res.fileIssues.map(function (x) { return '<li class="' + (x.level === "error" ? "is-error" : "is-warning") + '">' + esc(x.msg) + "</li>"; }).join("") + "</ul>" : "";
+
+    var tb = $("feature-table").querySelector("tbody");
+    tb.innerHTML = res.features.map(function (f) {
+      var cls = f.status === "Error" ? "is-error" : f.status === "Warning" ? "is-warning" : "is-pass";
+      var msgs = f.issues.length ? '<ul class="issue-list">' + f.issues.map(function (x) { return '<li class="' + (x.level === "error" ? "is-error" : "is-warning") + '"><strong>' + (x.level === "error" ? "Error" : "Warning") + ":</strong> " + esc(x.msg) + "</li>"; }).join("") + "</ul>" : '<span class="ok-text">No issues found</span>';
+      return "<tr><td>" + f.index + "</td><td>" + esc(f.geometry) + '</td><td><span class="status ' + cls + '">' + f.status + "</span></td><td>" + esc(f.producer) + "</td><td>" + esc(f.country) + "</td><td>" + esc(f.place) + "</td><td>" + esc(fmt(f.areaDeclared)) + "</td><td>" + esc(fmt(f.areaCalc)) + "</td><td>" + msgs + "</td></tr>";
+    }).join("");
+    $("table-panel").hidden = res.features.length === 0;
+    drawPreview(res);
+  }
+
+  function card(label, n, cls) { return '<div class="sum-card ' + cls + '"><span class="sum-n">' + n + '</span><span class="sum-l">' + label + "</span></div>"; }
+
+  function drawPreview(res) {
+    var svg = $("preview");
+    var shapes = [];
+    res.features.forEach(function (f) {
+      var col = f.status === "Error" ? "#B91C1C" : f.status === "Warning" ? "#B45309" : "#01855F";
+      if (f.geometry === "Point" && f.coords && f.coords.length === 1 && isFinite(f.coords[0][0]) && isFinite(f.coords[0][1])) shapes.push({ type: "point", pts: f.coords, col: col, idx: f.index });
+      else if (f._polys) f._polys.forEach(function (rings) { if (rings[0] && rings[0].length > 1) shapes.push({ type: "poly", pts: rings[0].filter(function (p) { return isFinite(p[0]) && isFinite(p[1]); }), col: col, idx: f.index }); });
+    });
+    var all = [];
+    shapes.forEach(function (s) { all = all.concat(s.pts); });
+    if (!all.length) { svg.innerHTML = '<text x="300" y="165" text-anchor="middle" fill="#5A6D88" font-size="15">No drawable geometry</text>'; return; }
+    var xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; });
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var midLat = (minY + maxY) / 2, kx = Math.max(0.05, Math.cos(midLat * Math.PI / 180));
+    var w = Math.max((maxX - minX) * kx, 1e-9), h = Math.max(maxY - minY, 1e-9);
+    var pad = 30, W = 600, H = 320;
+    var scale = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    if (!isFinite(scale) || scale <= 0) scale = 1;
+    var ox = (W - w * scale) / 2, oy = (H - h * scale) / 2;
+    function X(p) { return ox + (p[0] - minX) * kx * scale; }
+    function Y(p) { return H - (oy + (p[1] - minY) * scale); }
+    var out = '<rect x="0" y="0" width="600" height="320" fill="#F7F9FC"/>';
+    shapes.forEach(function (s) {
+      if (s.type === "point") {
+        out += '<circle cx="' + X(s.pts[0]).toFixed(1) + '" cy="' + Y(s.pts[0]).toFixed(1) + '" r="7" fill="' + s.col + '" fill-opacity="0.85"/>';
+        out += '<text x="' + (X(s.pts[0]) + 10).toFixed(1) + '" y="' + (Y(s.pts[0]) - 8).toFixed(1) + '" font-size="12" fill="#02193B">' + s.idx + "</text>";
+      } else {
+        var d = s.pts.map(function (p) { return X(p).toFixed(1) + "," + Y(p).toFixed(1); }).join(" ");
+        out += '<polygon points="' + d + '" fill="' + s.col + '" fill-opacity="0.18" stroke="' + s.col + '" stroke-width="2"/>';
+        out += '<text x="' + (X(s.pts[0]) + 4).toFixed(1) + '" y="' + (Y(s.pts[0]) - 4).toFixed(1) + '" font-size="12" fill="#02193B">' + s.idx + "</text>";
+      }
+    });
+    svg.innerHTML = out;
+  }
+
+  function readFile(file) {
+    if (!file) return;
+    if (file.size > 60 * 1024 * 1024) { $("source-label").textContent = "This file is too large to check in the browser."; return; }
+    var reader = new FileReader();
+    reader.onload = function () { run(String(reader.result), file.name); };
+    reader.onerror = function () { $("source-label").textContent = "The file could not be read."; };
+    reader.readAsText(file);
+  }
+
+  $("file-input").addEventListener("change", function (e) { readFile(e.target.files[0]); });
+  var dz = $("dropzone");
+  ["dragenter", "dragover"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add("is-drag"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove("is-drag"); }); });
+  dz.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files.length) readFile(e.dataTransfer.files[0]); });
+  dz.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file-input").click(); } });
+  $("btn-paste").addEventListener("click", function () { run($("paste").value, "pasted GeoJSON"); });
+  $("btn-valid").addEventListener("click", function () { $("paste").value = SAMPLES.valid || ""; run(SAMPLES.valid || "", "valid-eudr-sample.geojson"); });
+  $("btn-invalid").addEventListener("click", function () { $("paste").value = SAMPLES.invalid || ""; run(SAMPLES.invalid || "", "invalid-eudr-sample.geojson"); });
+  $("commodity").addEventListener("change", function () { if (lastResult) run(lastText, lastName); });
+
+  $("btn-csv").addEventListener("click", function () {
+    if (!lastResult) return;
+    var csv = window.EUDRValidator.toCSV(lastResult);
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "eudr-geojson-validation-report.csv";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+
+  window.EUDRValidatorUI = { run: run, getResult: function () { return lastResult; } };
+})();
+
+  </script>
+</body>
+</html>
